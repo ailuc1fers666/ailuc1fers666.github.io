@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2f3a2a">
+<title>Sēta – 3D pastaiga</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css?v=3">
+<script type="importmap">
+{"imports": {"three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/"}}
+</script>
+</head>
+<body>
+<canvas id="view" aria-label="Sētas 3D skats"></canvas>
+
+<div id="overlay">
+  <div class="card">
+    <h1>Sēta</h1>
+    <p id="status">Ielādē…</p>
+    <div id="bar"><div id="fill"></div></div>
+    <ul id="help-desktop">
+      <li><b>WASD</b> vai bultiņas – iet</li>
+      <li><b>Pele</b> – skatīties (<b>Esc</b> atbrīvo peli)</li>
+      <li><b>Shift</b> – skriet</li>
+      <li><b>1–5</b> – skatu punkti, <b>V</b> – vārti / vārtiņi</li>
+      <li class="host-only"><b>E</b> vai poga <b>Koki un krūmi</b> – stādīt un noņemt</li>
+    </ul>
+    <ul id="help-touch">
+      <li>Kreisajā apakšējā pusē – kursorsvira, ar ko iet</li>
+      <li>Velc pa pārējo ekrānu, lai skatītos apkārt</li>
+      <li>Abus var darīt vienlaikus</li>
+      <li class="host-only"><b>Koki un krūmi</b> – stādīt un noņemt</li>
+    </ul>
+    <button id="start" type="button" disabled>Sākt pastaigu</button>
+  </div>
+</div>
+
+<nav id="hud" hidden>
+  <button type="button" data-view="varti">Vārti</button>
+  <button type="button" data-view="pagalms">Pagalms</button>
+  <button type="button" data-view="upe">Upes puse</button>
+  <button type="button" data-view="vartini">Vārtiņi</button>
+  <button type="button" data-view="augsa">No augšas</button>
+  <button type="button" id="gate">Atvērt vārtus</button>
+  <button type="button" id="edit">Koki un krūmi</button>
+  <button type="button" id="unsaved" hidden>● Nesaglabātas izmaiņas</button>
+  <form id="logout" method="post" action="logout" hidden><button type="submit">Iziet</button></form>
+</nav>
+
+<div id="editbar" hidden>
+  <div class="row">
+    <button type="button" id="undo">↶ Atsaukt</button>
+    <button type="button" id="viewmode">Pastaigā</button>
+    <button type="button" id="more">⋯ Vairāk</button>
+    <button type="button" id="done">✓ Gatavs</button>
+  </div>
+  <div class="row">
+    <button type="button" id="save">Saglabāt visiem</button>
+    <span id="savestate" role="status"></span>
+  </div>
+</div>
+<div id="editpanel" hidden>
+  <div id="editinfo">
+    <span id="editmsg" role="status"></span>
+    <button type="button" id="place" hidden>Iestādīt</button>
+    <button type="button" id="delete" hidden>Noņemt</button>
+    <button type="button" id="cancel" hidden>Atcelt</button>
+  </div>
+  <div id="species" class="scrollable"></div>
+</div>
+<div id="toast" role="alert" hidden></div>
+<div id="dialog" hidden>
+  <div class="card scrollable">
+    <h2 id="dialog-title"></h2>
+    <p id="dialog-text"></p>
+    <div id="dialog-list"></div>
+    <div id="dialog-buttons"></div>
+  </div>
+</div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<div id="hint" hidden></div>
+<div id="stick" hidden><div id="knob"></div></div>
+<pre id="info" hidden></pre>
+
+<noscript><p class="fatal">Šai lapai vajadzīgs JavaScript.</p></noscript>
+<script type="module" src="app.js?v=3"></script>
+</body>
+</html>

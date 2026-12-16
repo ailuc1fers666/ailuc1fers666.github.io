@@ -5,30 +5,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Pārbaudes lapa 😈</title>
-<style>
-  :root { --bg:#0b0b10; --card:#15151d; --acc:#e11d48; --txt:#e8e8ee; --mut:#8b8b9b; --ok:#22c55e; }
-  * { box-sizing:border-box; }
-  body { margin:0; min-height:100vh; background:radial-gradient(1200px 600px at 50% -10%, #2a0a14 0%, var(--bg) 60%); color:var(--txt);
-         font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; display:flex; flex-direction:column; align-items:center; padding:2rem 1rem; }
-  h1 { font-size:clamp(2rem,6vw,3.5rem); margin:.5rem 0 0; letter-spacing:.02em; }
-  h1 span { color:var(--acc); }
-  .sub { color:var(--mut); margin:.25rem 0 2rem; text-align:center; }
-  .grid { display:grid; gap:1rem; width:100%; max-width:900px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); }
-  .card { background:var(--card); border:1px solid #23232f; border-radius:14px; padding:1.1rem 1.2rem; }
-  .card h2 { margin:0 0 .6rem; font-size:.8rem; text-transform:uppercase; letter-spacing:.12em; color:var(--mut); }
-  .big { font-size:2.2rem; font-weight:700; font-variant-numeric:tabular-nums; }
-  .ok { color:var(--ok); font-weight:600; }
-  dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:.3rem .9rem; font-size:.92rem; }
-  dt { color:var(--mut); } dd { margin:0; word-break:break-word; }
-  button { background:var(--acc); color:#fff; border:0; border-radius:10px; padding:.6rem 1.1rem; font:inherit; cursor:pointer; margin-top:.7rem; }
-  button:hover { filter:brightness(1.15); }
-  footer { margin-top:2.5rem; color:var(--mut); font-size:.85rem; text-align:center; }
-</style>
+<link rel="stylesheet" href="lapa.css">
 </head>
-<body>
-  <h1>Pārbaudes <span>lapa</span> 😈</h1>
-  <p class="sub">Ja tu šo redzi, tunelis, serveris un pārlūks darbojas. Pagaidām nekā cita te nav, un tas ir normāli.</p>
+<body class="scroll">
 
+<div id="boot" role="dialog" aria-label="Atvēršanas ekrāns" hidden>
+  <canvas id="rain"></canvas>
+  <div class="crt">
+    <div class="bar"><i></i><i></i><i></i><span>&nbsp;☠ NEKROS — terminālis</span></div>
+    <div class="scr" id="tscr"><pre id="term"></pre><div class="line" id="pl" hidden><span class="ps">upuris@nekros:~$</span><input id="cin" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Terminālis: ieraksti komandu"></div></div>
+    <div class="hint2" id="hint2" hidden></div>
+    <button class="skip" id="skip" type="button">[ izlaist ⏎ ]</button>
+  </div>
+</div>
+<script>
+/* mazs skripts galvā: ja intro jārāda, bloķē ritināšanu un parāda pārklājumu uzreiz (bez mirgošanas) */
+(function(){
+  var force = /[?&]intro\b/.test(location.search);
+  var seen = false; try { seen = sessionStorage.getItem("boot_seen") === "1"; } catch(e){}
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.__bootOn = (force || !seen) && !reduce;
+  if (window.__bootOn) { document.documentElement.classList.add("booting"); document.getElementById("boot").hidden = false; }
+})();
+</script>
+
+<nav class="fix" id="nav">
+  <a href="#sakums" data-s="sakums" class="on">Sākums</a>
+  <a href="#workspace" data-s="workspace">Personal workspace</a>
+  <a href="#info" data-s="info">Info</a>
+</nav>
+<div class="dots" id="dots">
+  <a href="#sakums" data-s="sakums" class="on" aria-label="Sākums"></a>
+  <a href="#workspace" data-s="workspace" aria-label="Personal workspace"></a>
+  <a href="#info" data-s="info" aria-label="Info"></a>
+</div>
+
+<div class="glows" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<!-- 1. SĀKUMS -->
+<section class="page vis" id="sakums"><div class="in">
+  <h1>Pārbaudes <span>lapa</span> 😈</h1>
+  <p class="sub">Ja tu šo redzi, tunelis, serveris un pārlūks darbojas. Ritini uz leju, un parādīsies nākamā lapa.</p>
   <div class="grid">
     <section class="card">
       <h2>Statuss</h2>
@@ -36,13 +53,11 @@
       <div id="http" style="margin-top:.4rem;color:var(--mut)">Pārbaudu savienojumu…</div>
       <button id="ping">Pārbaudīt vēlreiz</button>
     </section>
-
     <section class="card">
       <h2>Tavs laiks</h2>
-      <div class="big" id="clock">--:--:--</div>
+      <div class="big" id="clock" style="font-size:2.2rem;font-weight:700;font-variant-numeric:tabular-nums">--:--:--</div>
       <div id="date" style="color:var(--mut)"></div>
     </section>
-
     <section class="card">
       <h2>Tavs pārlūks</h2>
       <dl>
@@ -54,11 +69,94 @@
       </dl>
     </section>
   </div>
+</div><a class="more" href="#workspace">Personal workspace ↓</a></section>
 
-  <footer>Luc1fer$ · izveidots 2026-12-14 · visa informācija augšā tiek nolasīta tikai tavā pārlūkā</footer>
+<!-- 2. PERSONAL WORKSPACE -->
+<section class="page" id="workspace"><div class="in">
+  <h1>Personal <span>workspace</span> 😈</h1>
+  <p class="sub">Tavs darba stūrītis: uzdevumi un piezīmes. Viss tiek glabāts tikai šajā pārlūkā (nekas netiek sūtīts uz serveri).</p>
+  <div class="grid">
+    <section class="card">
+      <h2>Uzdevumi</h2>
+      <div class="row"><input type="text" id="t" placeholder="Jauns uzdevums…" maxlength="200"><button id="add">+</button></div>
+      <ul id="todo"></ul>
+      <p class="hint" id="cnt"></p>
+    </section>
+    <section class="card">
+      <h2>Piezīmes</h2>
+      <textarea id="note" placeholder="Raksti te… saglabājas automātiski"></textarea>
+      <div class="row" style="margin:.6rem 0 0;justify-content:space-between">
+        <span class="hint" id="saved">—</span>
+        <button class="g" id="clr">Notīrīt</button>
+      </div>
+    </section>
+    <section class="card wide">
+      <h2>Rīki un projekti</h2>
+      <ul class="l">
+        <li>Seta 3D <span class="tag">projekts</span> — 3D pastaiga pa sētu</li>
+        <li>Pārbaudes lapa <span class="tag">šī lapa</span> — statiska mājaslapa ar pagaidu adresi</li>
+        <li>Balss ziņu atpazīšana <span class="tag">lokāli</span> — Whisper, latviešu valoda</li>
+        <li>OpenClaw asistents <span class="tag">palīgs</span> — pārbaudes, atjauninājumi, lapu uzturēšana</li>
+      </ul>
+    </section>
+  </div>
+</div><a class="more" href="#info">Info ↓</a></section>
+
+<!-- 3. INFO -->
+<section class="page" id="info"><div class="in">
+  <h1><span>Info</span> 😈</h1>
+  <p class="sub">Īsi par šo lapu, no kā tā sastāv un kā ar to strādāt.</p>
+  <div class="grid">
+    <section class="card">
+      <h2>Par lapu</h2>
+      <dl>
+        <dt>Nosaukums</dt><dd>Pārbaudes lapa</dd>
+        <dt>Izveidota</dt><dd>2026-12-14</dd>
+        <dt>Pēdējais papildinājums</dt><dd>2026-12-15 — vienas lapas ritināšana</dd>
+        <dt>Valoda</dt><dd>Latviešu</dd>
+        <dt>Statuss</dt><dd class="ok">● Darbojas</dd>
+      </dl>
+    </section>
+    <section class="card">
+      <h2>Sadaļas</h2>
+      <ul class="l">
+        <li><a style="color:var(--acc)" href="#sakums">Sākums</a> — savienojuma un pārlūka pārbaude</li>
+        <li><a style="color:var(--acc)" href="#workspace">Personal workspace</a> — uzdevumi un piezīmes</li>
+        <li><a style="color:var(--acc)" href="#info">Info</a> — šī sadaļa</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>Tehniski</h2>
+      <ul class="l">
+        <li>Tīri statiskas lapas (HTML, CSS, JS), bez ārējiem skriptiem un sīkdatnēm.</li>
+        <li>Serveris atdod tikai šo mapi, nekas cits no datora nav pieejams.</li>
+        <li>Publiskā adrese ir pagaidu un var mainīties pēc pārstartēšanas.</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>Privātums</h2>
+      <ul class="l">
+        <li>Uzdevumi un piezīmes tiek glabāti tikai tavā pārlūkā (localStorage).</li>
+        <li>Serveris tos neredz un neglabā.</li>
+        <li>Meklētājprogrammas lapu neindeksē (<code>noindex</code>).</li>
+        <li>Citā pārlūkā vai ierīcē dati nebūs redzami.</li>
+      </ul>
+    </section>
+    <section class="card wide">
+      <h2>Tālāk plānots</h2>
+      <ul class="l">
+        <li>Pastāvīga adrese bez maiņām <span class="tag">gaida</span></li>
+        <li>Vairāk sadaļu personiskajam workspace <span class="tag">idejas</span></li>
+      </ul>
+    </section>
+  </div>
+  <footer>Luc1fer$ · izveidots ar OpenClaw palīdzību</footer>
+</div><a class="more" href="#sakums">↑ uz augšu</a></section>
 
 <script>
   const $ = id => document.getElementById(id);
+
+  /* ---- sākuma sadaļa ---- */
   function tick(){
     const d = new Date();
     $("clock").textContent = d.toLocaleTimeString("lv-LV");
@@ -79,6 +177,292 @@
     } catch(e){ $("http").textContent = "Serveris neatbild"; }
   }
   $("ping").onclick = check; check();
+
+  /* ---- workspace sadaļa ---- */
+  const K = "pw_todo_v1", N = "pw_note_v1";
+  let items = [];
+  try { items = JSON.parse(localStorage.getItem(K) || "[]"); } catch(e){}
+  const save = () => localStorage.setItem(K, JSON.stringify(items));
+  function render(){
+    const ul = $("todo"); ul.textContent = "";
+    items.forEach((it,i) => {
+      const li = document.createElement("li"); if (it.d) li.className = "d";
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!it.d;
+      cb.onchange = () => { it.d = cb.checked; save(); render(); };
+      const sp = document.createElement("span"); sp.textContent = it.t;
+      const x = document.createElement("button"); x.className = "g"; x.textContent = "✕";
+      x.onclick = () => { items.splice(i,1); save(); render(); };
+      li.append(cb, sp, x); ul.append(li);
+    });
+    const open = items.filter(i => !i.d).length;
+    $("cnt").textContent = items.length ? ("Atvērti: " + open + " no " + items.length) : "Nav uzdevumu.";
+  }
+  function add(){ const v = $("t").value.trim(); if(!v) return; items.push({t:v,d:false}); $("t").value=""; save(); render(); }
+  $("add").onclick = add;
+  $("t").addEventListener("keydown", e => { if (e.key === "Enter") add(); });
+  $("note").value = localStorage.getItem(N) || "";
+  let tm;
+  $("note").addEventListener("input", () => {
+    clearTimeout(tm);
+    tm = setTimeout(() => { localStorage.setItem(N, $("note").value); $("saved").textContent = "Saglabāts " + new Date().toLocaleTimeString("lv-LV"); }, 400);
+  });
+  $("clr").onclick = () => { if (confirm("Notīrīt piezīmes?")) { $("note").value = ""; localStorage.removeItem(N); $("saved").textContent = "Notīrīts"; } };
+  render();
+
+  /* ---- ritināšana: aktīvā sadaļa + izdziest / iedegas ---- */
+  const pages = [...document.querySelectorAll("section.page")];
+  const links = [...document.querySelectorAll("[data-s]")];
+  const glows = [...document.querySelectorAll(".glows i")];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
+  function setActive(id){ links.forEach(a => a.classList.toggle("on", a.dataset.s === id)); }
+  let raf = 0;
+  function frame(){
+    raf = 0;
+    const vh = innerHeight;
+    let cur = pages[0].id;
+    pages.forEach((p,i) => {
+      const r = p.getBoundingClientRect();
+      if (r.top <= vh*0.4) cur = p.id;
+      const inn = p.firstElementChild, more = p.querySelector(".more");
+      const enter = clamp((vh*0.85 - r.top) / (vh*0.45), 0, 1);
+      const exit  = clamp((r.bottom - vh*0.15) / (vh*0.45), 0, 1);
+      const a = reduce ? 1 : Math.min(enter, exit);
+      const dir = enter < exit ? 1 : -1;
+      const k = 1 - a;
+      inn.style.opacity = a.toFixed(3);
+      inn.style.transform = reduce ? "none" : "translateY(" + (dir * k * 36).toFixed(1) + "px) scale(" + (1 - k*0.05).toFixed(3) + ")";
+      if (more) more.style.opacity = clamp((a - 0.6) / 0.4, 0, 1).toFixed(3);
+      if (glows[i]) glows[i].style.opacity = (reduce ? (p.id === cur ? 1 : 0) : Math.pow(a, 1.5)).toFixed(3);
+    });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = pages[pages.length-1].id;
+    setActive(cur);
+  }
+  const req = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  addEventListener("scroll", req, {passive:true}); addEventListener("resize", req); frame();
+
+  /* ---- atvēršanas ekrāns: CRT terminālis (interaktīvs) + Matrix lietus ---- */
+  (function(){
+    if (!window.__bootOn) return;
+    const boot = $("boot"), term = $("term"), scr = $("tscr"), cv = $("rain"), ctx = cv.getContext("2d");
+    const pl = $("pl"), cin = $("cin"), hint = $("hint2");
+    let done = false, rainTimer = 0, typeTimer = 0, idleTimer = 0, interacted = false, ready = false;
+    let rainSpeed = 1, rainOn = true;
+    /* IEEJA LAPĀ: command = null → ieiet ar vienkāršu Enter.
+       Lai ieeja prasītu komandu, ieraksti to šeit, piem.  command: "atveries"  */
+    const ENTRY = { command: "gogogo" };
+
+    /* ---------- Matrix lietus ---------- */
+    const glyphs = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789<>/\\{}$#%&*+=".split("");
+    const fs = 16; let cols = 0, drops = [], tail = "#b01212";
+    function fit(){
+      const dpr = Math.min(devicePixelRatio || 1, 1.5);
+      cv.width = Math.floor(innerWidth * dpr); cv.height = Math.floor(innerHeight * dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      cols = Math.ceil(innerWidth / fs);
+      drops = Array.from({length:cols}, () => Math.random() * -40);
+      ctx.fillStyle = "#000"; ctx.fillRect(0,0,innerWidth,innerHeight);
+    }
+    function rain(){
+      ctx.fillStyle = "rgba(0,0,0,0.09)"; ctx.fillRect(0,0,innerWidth,innerHeight);
+      if (!rainOn) return;
+      ctx.font = fs + "px monospace";
+      for (let i = 0; i < cols; i++) {
+        const y = drops[i] * fs;
+        ctx.fillStyle = "#ffe9e9"; ctx.fillText(glyphs[(Math.random() * glyphs.length) | 0], i * fs, y);
+        ctx.fillStyle = tail; ctx.fillText(glyphs[(Math.random() * glyphs.length) | 0], i * fs, y - fs);
+        if (y > innerHeight && Math.random() > 0.965) drops[i] = Math.random() * -10;
+        drops[i] += (0.55 + (i % 5) * 0.07) * rainSpeed;
+      }
+    }
+    fit(); addEventListener("resize", fit);
+    rainTimer = setInterval(rain, 55);
+
+    /* ---------- izvade ---------- */
+    let out = "";
+    function paint(cursor){
+      term.textContent = out;
+      if (cursor) { const c = document.createElement("span"); c.className = "cur"; term.append(c); }
+      scr.scrollTop = scr.scrollHeight;
+    }
+    function print(txt){
+      out += txt + "\n";
+      const ln = out.split("\n"); if (ln.length > 260) out = ln.slice(-240).join("\n");
+      paint(false);
+    }
+
+    /* ---------- sāknēšanas teksts ---------- */
+    const hhmm = new Date().toLocaleTimeString("lv-LV");
+    const lines = [
+      "NEKROS BIOS v6.6.6  ·  pēdējā ielāde: nekad",
+      "pārbaudu atmiņu ........ 8192 MB  (kaut kas to atceras)",
+      "meklēju dvēseles ....... NAV ATRASTAS",
+      "tunelis ................ ATVĒRTS (no otras puses)",
+      "ielādēju moduļus: kauli, čuksti, tumsa",
+      "tavs ekrāns ............ " + screen.width + "×" + screen.height + "  (mēs redzam tevi)",
+      "tavs pulkstenis ........ " + hhmm + "  (laiks tev beidzas)",
+      "",
+      "> kāds jau ir šeit.",
+      "> tevi ieraudzīja. tu esi iezīmēts.",
+      "> vari aizvērt lapu. tāpat ir jau par vēlu."
+    ];
+    let li = 0, ci = 0;
+    function showPrompt(){
+      if (ready || done) return; ready = true;
+      clearTimeout(typeTimer); paint(false);
+      pl.hidden = false;
+      hint.textContent = ENTRY.command ? "Ieeja prasa piekļuves komandu." : "Enter = ieiet lapā.  Vari arī rakstīt komandas (help).";
+      cin.focus();
+    }
+    function step(){
+      if (done || ready) return;
+      if (li >= lines.length) { showPrompt(); return; }
+      const L = lines[li];
+      if (ci < L.length) { out += L[ci++]; paint(true); typeTimer = setTimeout(step, 10 + Math.random() * 38); }
+      else { out += "\n"; li++; ci = 0; paint(true); typeTimer = setTimeout(step, 120 + Math.random() * 220); }
+    }
+    step();
+    function fastForward(){ if (ready || done) return; clearTimeout(typeTimer); out = lines.join("\n") + "\n"; showPrompt(); }
+
+    /* ---------- komandas (tikai šajā pārlūkā; nekāda piekļuve serverim vai datoram) ---------- */
+    const colors = { green:"#39ff6a", amber:"#ffb000", red:"#ff2a2a", cyan:"#22d3ee", violet:"#a78bfa", white:"#e8e8ee" };
+    const tails  = { green:"#1cff5a", amber:"#c98600", red:"#b01212", cyan:"#0aa5c0", violet:"#7c5cd6", white:"#a8a8b2" };
+    const hist = []; let hp = 0;
+    const sections = ["sakums","workspace","info"];
+    function go(id){
+      finish();
+      setTimeout(() => { const el = document.getElementById(id); if (el) el.scrollIntoView(); }, 650);
+    }
+    function openGate(){ if (ENTRY.command) return "ieeja aizvērta. ievadi piekļuves komandu."; finish(); return null; }
+    const cmds = {
+      help(){ if (ENTRY.command) return "palīdzība nav pieejama. neviens neatnāks."; return [
+        "tev atļautās komandas (pagaidām):",
+        "  help                  šis saraksts",
+        "  ls                    sadaļas",
+        "  goto <sadaļa>         sakums | workspace | info  (arī: cd)",
+        "  enter                 ieiet lapā (vai vienkārši Enter)",
+        "  info                  par šo lapu",
+        "  whoami, date, echo <teksts>, clear",
+        "  todo add <teksts> | todo list | todo done <nr>",
+        "  note <teksts>         pieraksta piezīmi workspace",
+        "  color <green|amber|red|cyan|violet|white>",
+        "  matrix <on|off|slow|fast>",
+        "  neofetch"
+      ].join("\n"); },
+      ls(){ return "sakums/   workspace/   info/"; },
+      whoami(){ return "upuris. nav pirmais."; },
+      date(){ return new Date().toLocaleString("lv-LV"); },
+      info(){ return "NEKROS. Tā ir lapa, kas tevi gaidīja. Tava informācija paliek tikai šajā pārlūkā. Vismaz tā mēs teicām."; },
+      echo(a){ return a.join(" "); },
+      clear(){ out = ""; paint(false); return null; },
+      cd(a){ return cmds.goto(a); },
+      goto(a){ if (ENTRY.command) return "ieeja aizvērta. ievadi piekļuves komandu."; const t = (a[0] || "").replace(/\/$/,"").toLowerCase();
+        if (!sections.includes(t)) return "izmanto: goto " + sections.join(" | ");
+        go(t); return "ejam dziļāk: " + t + " …"; },
+      enter(){ return openGate(); },
+      exit(){ return openGate(); },
+      start(){ return openGate(); },
+      todo(a){
+        const sub = (a[0] || "").toLowerCase();
+        if (sub === "add") { const t = a.slice(1).join(" ").trim(); if (!t) return "izmanto: todo add <teksts>";
+          items.push({t:t.slice(0,200), d:false}); save(); render(); return "pievienots: " + t; }
+        if (sub === "list") { return items.length ? items.map((x,i) => (i+1) + ". [" + (x.d ? "x" : " ") + "] " + x.t).join("\n") : "nav uzdevumu."; }
+        if (sub === "done") { const n = parseInt(a[1], 10) - 1; if (!(n >= 0 && n < items.length)) return "izmanto: todo done <nr>";
+          items[n].d = true; save(); render(); return "izpildīts: " + items[n].t; }
+        return "izmanto: todo add <teksts> | todo list | todo done <nr>";
+      },
+      note(a){ const t = a.join(" ").trim(); if (!t) return "izmanto: note <teksts>";
+        const cur = localStorage.getItem("pw_note_v1") || ""; const nv = (cur ? cur + "\n" : "") + t;
+        localStorage.setItem("pw_note_v1", nv); $("note").value = nv; return "piezīme saglabāta."; },
+      color(a){ const k = (a[0] || "").toLowerCase(); if (!colors[k]) return "izmanto: color " + Object.keys(colors).join(" | ");
+        boot.style.setProperty("--tc", colors[k]); tail = tails[k]; return "krāsa: " + k; },
+      matrix(a){ const k = (a[0] || "").toLowerCase();
+        if (k === "off") { rainOn = false; return "matrix izslēgts."; }
+        if (k === "on") { rainOn = true; return "matrix ieslēgts."; }
+        if (k === "slow") { rainSpeed = 0.5; return "lēnāk."; }
+        if (k === "fast") { rainSpeed = 2; return "ātrāk."; }
+        return "izmanto: matrix on | off | slow | fast"; },
+      neofetch(){ return [
+        "    .-.      upuris@nekros",
+        "   (o o)     ---------------",
+        "   | O \\     sistēma: NEKROS 6.6.6",
+        "    \\   \\    ekrāns:  " + screen.width + "×" + screen.height,
+        "     `~~~'   valoda:  " + navigator.language,
+        "             zona:    " + Intl.DateTimeFormat().resolvedOptions().timeZone,
+        "             apsargs: nekāds"
+      ].join("\n"); },
+      sudo(){ return "upuris nav sudo sarakstā. Šis incidents tiks ziņots. Tev. Naktī."; },
+      rm(){ return "izdzēst var visu. Izņemot to, kas skatās no otras puses."; },
+      hack(){ return "ACCESS DENIED. Mēs jau zinām, kur tu atrodies."; },
+      garden(){
+        fetch("garden.json?" + Date.now(), {cache: "no-store"})
+          .then(r => r.ok ? r.json() : Promise.reject())
+          .then(j => {
+            if (!j || typeof j.url !== "string" || !/^(https:\/\/[a-z0-9.-]+\/?|garden\/)$/i.test(j.url)) throw 0;
+            print("durvis atveras. ej uzmanīgi …");
+            setTimeout(() => { location.href = j.url; }, 900);
+          })
+          .catch(() => print("ceļš uz sētu šobrīd ir aizsprostots. mēģini vēlāk."));
+        return "meklēju ceļu uz sētu …";
+      },
+      ping(){ return "pong... un kāds atbildēja no aizmugures."; }
+    };
+    const SCARY = [
+      "tā nav atslēga. bet kāds jau dzirdēja, ka tu mēģināji.",
+      "nepareizi. un tagad tas zina tavu vārdu.",
+      "durvis nekustas. aiz tām kāds elpo.",
+      "tu to teici pārāk skaļi. tas pagriezās.",
+      "vārds nav pazīstams. vārdi vienmēr atrod savu īpašnieku.",
+      "kaut kas aiz tavas muguras tikko pakustējās.",
+      "atslēga neder. bet zārks ir atslēgts.",
+      "tumsa to dzirdēja. tumsa atceras.",
+      "nē. un tas, kas gaida, kļuva nepacietīgāks.",
+      "tu neesi pirmais, kas to mēģināja. pārējie vairs neatbild."
+    ];
+    let lastScary = -1;
+    function scary(){ let i; do { i = Math.floor(Math.random() * SCARY.length); } while (i === lastScary && SCARY.length > 1); lastScary = i; return SCARY[i]; }
+    function run(raw){
+      const line = raw.trim();
+      print("upuris@nekros:~$ " + raw);
+      if (!line) { if (!ENTRY.command) finish(); return; }
+      if (ENTRY.command && line.toLowerCase() === String(ENTRY.command).toLowerCase()) { print("piekļuve atļauta."); setTimeout(finish, 600); return; }
+      hist.push(line); hp = hist.length;
+      const parts = line.split(/\s+/), name = parts[0].toLowerCase(), args = parts.slice(1);
+      let res;
+      if (Object.prototype.hasOwnProperty.call(cmds, name)) { try { res = cmds[name](args); } catch(e){ res = "kļūda komandā."; } }
+      else res = scary();
+      if (res) print(res);
+    }
+
+    /* ---------- ievade ---------- */
+    cin.addEventListener("keydown", e => {
+      interacted = true; clearTimeout(idleTimer); hint.textContent = ENTRY.command ? "Ieeja prasa piekļuves komandu." : "Enter bez teksta = ieiet lapā.  Esc = izlaist.";
+      if (e.key === "Enter") { e.preventDefault(); const v = cin.value; cin.value = ""; run(v); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); if (hist.length) { hp = Math.max(0, hp - 1); cin.value = hist[hp] || ""; } }
+      else if (e.key === "ArrowDown") { e.preventDefault(); hp = Math.min(hist.length, hp + 1); cin.value = hist[hp] || ""; }
+      else if (e.key === "Tab") { e.preventDefault(); const v = cin.value.toLowerCase(); if (v && !v.includes(" ")) { const m = Object.keys(cmds).filter(k => k.startsWith(v)); if (m.length === 1) cin.value = m[0] + " "; } }
+      e.stopPropagation();
+    });
+    boot.addEventListener("click", e => { if (e.target.id === "skip") return; if (ready) cin.focus(); else fastForward(); });
+    addEventListener("keydown", e => {
+      if (done) return;
+      if (e.key === "Escape") { e.preventDefault(); if (!ENTRY.command) finish(); return; }
+      if (!ready) { fastForward(); }
+      if (document.activeElement !== cin && e.key.length === 1 && !e.ctrlKey && !e.metaKey) cin.focus();
+    });
+    if (ENTRY.command) $("skip").hidden = true;
+    $("skip").addEventListener("click", () => { if (!ENTRY.command) finish(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) clearInterval(rainTimer); else if (!done) rainTimer = setInterval(rain, 55); });
+
+    /* ---------- beigas ---------- */
+    function finish(){
+      if (done) return; done = true;
+      clearTimeout(typeTimer); clearTimeout(idleTimer); clearInterval(rainTimer);
+      try { sessionStorage.setItem("boot_seen","1"); } catch(e){}
+      boot.classList.add("off");
+      setTimeout(() => { boot.remove(); document.documentElement.classList.remove("booting"); scrollTo(0,0); req(); }, 560);
+    }
+  })();
 </script>
 </body>
 </html>

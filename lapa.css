@@ -90,3 +90,6 @@ html.booting,html.booting body{overflow:hidden;height:100%}
 
 #boot .skip{display:none!important}
 #boot .hint2{display:none!important}
+
+.tag.done{color:var(--ok);border-color:var(--ok)}
+ul.l li.done{color:var(--mut)}

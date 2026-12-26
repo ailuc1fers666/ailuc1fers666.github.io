@@ -66,8 +66,8 @@ addEventListener('orientationchange', () => setTimeout(onResize, 250));
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); fail('Grafikas konteksts zudis. Pārlādē lapu.'); });
 
 // ------------------------------------------------------------------ stāvoklis
-let meta, blocked, solid, editor, ready = false, playing = false;
-const player = { x: 0, y: 0, yaw: 0, pitch: 0 };        // x, y = plāna koordinātas (+y ziemeļi)
+let meta, blocked, solid, blockedB, stairs, lamp, editor, ready = false, playing = false;
+const player = { x: 0, y: 0, yaw: 0, pitch: 0, level: 0, z: 0, inStair: false, lastT: 0 };   // level: 0 = zeme/1. stāvs, -1 = pagrabs; z = acs virs/zem parastā līmeņa        // x, y = plāna koordinātas (+y ziemeļi)
 const orbit = { active: false, azimuth: 0, elevation: 0.7, zoom: 1 };
 const gates = [];                                       // ceļa vārti un vārtiņi upes pusē
 const keys = new Set();
@@ -106,11 +106,13 @@ async function load() {
     $('fill').style.width = p + '%';
     $('status').textContent = `Ielādē… ${p}%`;
   };
-  const [glb, bits] = await Promise.all([
+  const [glb, bits, bitsB] = await Promise.all([
     fetchBytes(`assets/seta.glb?v=${meta.version}`, progress),
     fetchBytes(`assets/collision.bin?v=${meta.version}`, progress),
+    ...(meta.levels ? [fetchBytes(`assets/${meta.levels.file}?v=${meta.version}`, progress)] : []),
   ]);
   buildCollision(new Uint8Array(bits));
+  if (meta.levels) { blockedB = makeGrid(new Uint8Array(bitsB)).blocked; initLevels(); }
   const gltf = await new GLTFLoader().parseAsync(glb, 'assets/');
   buildScene(gltf.scene);
   resize();
@@ -153,10 +155,13 @@ function buildScene(model) {
   addGate(meta.gate, { openAt: 4.2, closeAt: 5.2, speed: 1.4, label: 'vārtus' });
   // vārtiņi veras abos virzienos: vienmēr prom no gājēja
   addGate(meta.wicket, { openAt: 2.8, closeAt: 3.4, speed: 2.4, label: 'vārtiņus', away: true });
+  for (const d of meta.doors || []) addGate(d, { openAt: 0, closeAt: 0, speed: 2.4, label: d.label, kind: 'door' });   // durvis un garāžas vārti: tikai ar roku (V)
 
   // apkārtnes turpinājums līdz apvārsnim: tā pati faktūra, zem upes gultnes
   const outer = model.getObjectByName('s_apkartne');
-  const plane = new THREE.PlaneGeometry(1600, 1600).rotateX(-Math.PI / 2);
+  const shape = new THREE.Shape([[-800, -800], [800, -800], [800, 800], [-800, 800]].map(([a, b]) => new THREE.Vector2(a, b)));
+  if (meta.underHole) shape.holes.push(new THREE.Path(meta.underHole.map(([a, b]) => new THREE.Vector2(a, b))));
+  const plane = new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2);          // (x, y) -> (x, 0, -y), kā visa pasaule
   const material = outer ? outer.material.clone() : new THREE.MeshLambertMaterial({ color: 0x71825a });
   if (outer) {
     const p = plane.attributes.position, uv = plane.attributes.uv, tile = meta.outerTile;
@@ -183,6 +188,8 @@ function buildScene(model) {
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.06;
   scene.add(sun, sun.target);
+  lamp = new THREE.PointLight(0xfff0da, 0, 11, 1.3);                 // spuldze telpās un pagrabā: seko spēlētājam
+  scene.add(lamp);
 }
 
 // ------------------------------------------------------------------ redaktors
@@ -251,7 +258,8 @@ function editorContext() {
 }
 
 // ------------------------------------------------------------------ sadursmes
-function buildCollision(bits) {
+function buildCollision(bits) { ({ blocked, solid } = makeGrid(bits)); }
+function makeGrid(bits) {
   const { w, h, res, x0, y0 } = meta.grid;
   const grown = new Uint8Array(w * h);
   const n = Math.ceil(RADIUS / res), offsets = [];
@@ -266,16 +274,17 @@ function buildCollision(bits) {
       if (a >= 0 && b >= 0 && a < w && b < h) grown[b * w + a] = 1;
     }
   }
-  blocked = (x, y) => {
+  const blockedF = (x, y) => {
     const i = Math.floor((x - x0) / res), j = Math.floor((y - y0) / res);
     return i < 0 || j < 0 || i >= w || j >= h || grown[j * w + i] === 1;
   };
-  solid = (x, y) => {                            // bez gājēja rādiusa: stādīšanas pārbaudei
+  const solidF = (x, y) => {                     // bez gājēja rādiusa: stādīšanas pārbaudei
     const i = Math.floor((x - x0) / res), j = Math.floor((y - y0) / res);
     if (i < 0 || j < 0 || i >= w || j >= h) return true;
     const k = j * w + i;
     return (bits[k >> 3] & (1 << (k & 7))) !== 0;
   };
+  return { blocked: blockedF, solid: solidF };
 }
 
 function inPolygon(x, y, poly) {
@@ -299,8 +308,48 @@ function leafDistance(leaf, length, amount, x, y) {
 // zāles josla līdz krastam, bet ne ūdenī
 const inWater = (x, y) => lineDistance(x, y, meta.river) < 3.15;
 const walkable = (x, y) => !blocked(x, y) && !inWater(x, y) && meta.walk.some((p) => inPolygon(x, y, p));
+// ------------------------------------------------------------------ līmeņi: pagrabs un kāpnes
+function initLevels() {
+  const st = meta.levels.stairs, [x0, y0] = st.top, [x1, y1] = st.foot, len = Math.hypot(x1 - x0, y1 - y0);
+  stairs = { x0, y0, len, ax: (x1 - x0) / len, ay: (y1 - y0) / len, half: st.half, drop: st.drop };
+}
+function stairParam(x, y) {                       // 0 = kāpņu augša (10. telpa), 1 = apakša (pagrabs); null = ārpus kāpnēm
+  if (!stairs) return null;
+  const dx = x - stairs.x0, dy = y - stairs.y0;
+  const t = (dx * stairs.ax + dy * stairs.ay) / stairs.len, s = -dx * stairs.ay + dy * stairs.ax;
+  return t >= 0 && t <= 1 && Math.abs(s) <= stairs.half ? t : null;
+}
+function levelFor(x, y) {                         // kurā līmenī būs punkts: 'stair' | 0 | -1
+  if (stairParam(x, y) !== null) return 'stair';
+  return player.inStair ? (player.lastT > 0.5 ? -1 : 0) : player.level;
+}
+function railBlocks(x, y) {                       // margas atveres galā: tikai 1. stāva līmenim
+  for (const poly of meta.levels?.rails || []) {
+    let near = inPolygon(x, y, poly);
+    for (let i = 0; i < poly.length && !near; i++) {
+      const [ax, ay] = poly[i], [bx, by] = poly[(i + 1) % poly.length];
+      const px = x - ax, py = y - ay, ex = bx - ax, ey = by - ay;
+      const t = Math.max(0, Math.min(1, (px * ex + py * ey) / (ex * ex + ey * ey)));
+      near = Math.hypot(px - ex * t, py - ey * t) < RADIUS;
+    }
+    if (near) return true;
+  }
+  return false;
+}
+function settleLevel() {
+  if (!stairs) return;
+  const t = stairParam(player.x, player.y);
+  if (t !== null) { player.inStair = true; player.lastT = t; player.z = -stairs.drop * t; return; }
+  if (player.inStair) { player.level = player.lastT > 0.5 ? -1 : 0; player.inStair = false; }
+  player.z = player.level < 0 ? -stairs.drop : 0;
+}
+function resetLevel() { Object.assign(player, { level: 0, z: 0, inStair: false, lastT: 0 }); }
+
 function canStand(x, y) {
-  if (!walkable(x, y) || editor.blocks(x, y, player.x, player.y, RADIUS)) return false;
+  const lv = levelFor(x, y);
+  if (lv === 'stair') { if (blocked(x, y)) return false; }
+  else if (lv === -1) { if (blockedB(x, y)) return false; }
+  else if (!walkable(x, y) || railBlocks(x, y) || editor.blocks(x, y, player.x, player.y, RADIUS)) return false;
   for (const gate of gates) for (const leaf of gate.leaves) {
     const d = leafDistance(leaf, gate.length, gate.amount, x, y);
     // no vārtu vērtnes vienmēr drīkst attālināties
@@ -323,12 +372,14 @@ function move(dx, dy) {
       if (canStand(x, y)) { player.x = x; player.y = y; stepped = true; break; }
     }
     if (!stepped) return;
+    settleLevel();
   }
 }
 
 // ------------------------------------------------------------------ vārti
 const distanceTo = (gate) => Math.hypot(player.x - gate.center[0], player.y - gate.center[1]);
-const nearestGate = () => gates.reduce((a, b) => (distanceTo(b) < distanceTo(a) ? b : a));
+const reachable = (g) => g.kind !== 'door' || (player.z === 0 && distanceTo(g) < 3.2);          // durvis: tikai kad esi tuvu
+const nearestGate = () => gates.filter(reachable).reduce((a, b) => (distanceTo(b) < distanceTo(a) ? b : a));
 // vārtiņu vēršanās virziens: prom no tās puses, kur stāv gājējs
 function swingAway(gate) {
   const mine = (player.x - gate.center[0]) * gate.normal[0] + (player.y - gate.center[1]) * gate.normal[1] >= 0;
@@ -361,6 +412,7 @@ function updateGates(dt) {
   const gate = nearestGate();
   const label = `${gate.open ? 'Aizvērt' : 'Atvērt'} ${gate.label}`;
   if ($('gate').textContent !== label) $('gate').textContent = label;
+  $('gate').hidden = player.z < -0.3;                              // pagrabā nav ko atvērt
 }
 $('gate').addEventListener('click', (e) => { toggleGate(); e.currentTarget.blur(); });
 function toggleGate() {
@@ -383,6 +435,7 @@ function goTo(name) {
     const v = meta.views[name];
     let [x, y] = v.pos;
     if (!walkable(x, y) || editor.blocks(x, y, undefined, undefined, RADIUS)) [x, y] = nearestFree(x, y);
+    resetLevel();
     Object.assign(player, { x, y, yaw: yawTo(v.look[0] - x, v.look[1] - y), pitch: -0.03 });
     leaveOrbit();
   }
@@ -425,9 +478,18 @@ function placeCamera() {
     camera.lookAt(tx, 0, -ty);
   } else {
     if (camera.far !== 700) { camera.far = 700; camera.updateProjectionMatrix(); }
-    camera.position.set(player.x, EYE, -player.y);
+    camera.position.set(player.x, EYE + player.z, -player.y);
     camera.rotation.set(player.pitch, player.yaw, 0);
+    updateLamp();
   }
+}
+
+function updateLamp() {
+  if (!lamp) return;
+  const inside = !editor?.top && (player.z < -0.3 || (meta.indoor || []).some((p) => inPolygon(player.x, player.y, p)));
+  const target = inside ? 9 : 0;
+  if (lamp.intensity !== target) { lamp.intensity = target; dirty = true; }
+  lamp.position.set(player.x, EYE + player.z + 0.1, -player.y);
 }
 
 // ------------------------------------------------------------------ vadība
@@ -626,13 +688,16 @@ function frame(now) {
 // atkļūdošanai un testiem
 window.seta = {
   state: () => ({
-    ready, playing, x: player.x, y: player.y, yaw: player.yaw, pitch: player.pitch, overview: orbit.active,
+    ready, playing, x: player.x, y: player.y, yaw: player.yaw, pitch: player.pitch, overview: orbit.active, level: player.level, z: player.z, inStair: player.inStair,
+    doors: gates.map((g) => [g.label, +g.amount.toFixed(2), g.open]),
     gate: gates[0]?.amount ?? 0, wicket: gates[1]?.amount ?? 0,
     calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
   }),
   get editor() { return editor?.debug; },
   meta: () => meta,
-  place: (x, y, yaw, pitch = 0) => { Object.assign(player, { x, y, yaw, pitch }); leaveOrbit(); },
+  place: (x, y, yaw, pitch = 0, level = 0) => { Object.assign(player, { x, y, yaw, pitch, level, inStair: false, z: level < 0 ? -(stairs?.drop || 0) : 0 }); settleLevel(); leaveOrbit(); dirty = true; },
+  toggle: () => toggleGate(),
+  nearest: () => nearestGate().label,
   walk: (dx, dy) => { move(dx, dy); dirty = true; },
   free: (x, y) => canStand(x, y),
 };
